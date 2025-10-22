@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hadoop集群分布式使用指南</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #1abc9c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--accent);
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .logo p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            padding: 4rem 0;
+            text-align: center;
+            background: linear-gradient(rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.9)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%232c3e50"/><path d="M0 0L100 100M100 0L0 100" stroke="%233498db" stroke-width="1"/></svg>');
+            color: white;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--accent);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #16a085;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .features {
+            padding: 4rem 0;
+            background-color: white;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2rem;
+            color: var(--primary);
+            position: relative;
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        .section-title h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background-color: var(--accent);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-icon {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            font-size: 2.5rem;
+        }
+
+        .feature-content {
+            padding: 1.5rem;
+        }
+
+        .feature-content h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .guide {
+            padding: 4rem 0;
+            background-color: #f5f7fa;
+        }
+
+        .steps {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .step {
+            display: flex;
+            margin-bottom: 2.5rem;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .step-number {
+            background: var(--primary);
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 80px;
+        }
+
+        .step-content {
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        .step-content h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .config-table th, .config-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .config-table th {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .config-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        footer {
+            background-color: var(--primary);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-links a {
+            color: white;
+            font-size: 1.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 1rem;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .step {
+                flex-direction: column;
+            }
+            
+            .step-number {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-server"></i>
+                    <div>
+                        <h1>Hadoop集群指南</h1>
+                        <p>完全分布式环境搭建教程</p>
+                    </div>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#home">首页</a></li>
+                        <li><a href="#features">环境准备</a></li>
+                        <li><a href="#guide">搭建指南</a></li>
+                        <li><a href="#resources">资源下载</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="container">
+            <h2>Hadoop完全分布式集群搭建指南</h2>
+            <p>本指南详细介绍了从零开始搭建Hadoop完全分布式集群的完整步骤，包括环境规划、网络配置、SSH设置、集群配置和启动验证。</p>
+            <a href="#guide" class="btn">开始搭建</a>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>环境准备</h2>
+                <p>搭建Hadoop集群前需要准备的环境和资源</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-sitemap"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h3>节点规划</h3>
+                        <p>合理规划Master和Slave节点的硬件配置和网络设置</p>
+                        <table class="config-table">
+                            <tr>
+                                <th>节点角色</th>
+                                <th>主机名</th>
+                                <th>IP地址</th>
+                            </tr>
+                            <tr>
+                                <td>Master节点</td>
+                                <td>master</td>
+                                <td>192.168.238.129</td>
+                            </tr>
+                            <tr>
+                                <td>Slave1节点</td>
+                                <td>slave1</td>
+                                <td>192.168.238.130</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h3>软件环境</h3>
+                        <p>准备必要的软件和工具</p>
+                        <ul>
+                            <li>操作系统: Ubuntu 20.04</li>
+                            <li>Hadoop版本: Hadoop 3.1.3</li>
+                            <li>Java版本: JDK 8u162</li>
+                            <li>实验平台: VMware</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-network-wired"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h3>网络配置</h3>
+                        <p>确保所有节点之间网络互通，配置正确的hosts文件</p>
+                        <div class="code-block">
+                            # /etc/hosts 文件内容<br>
+                            192.168.238.129 master<br>
+                            192.168.238.130 slave1
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="guide" id="guide">
+        <div class="container">
+            <div class="section-title">
+                <h2>搭建步骤</h2>
+                <p>按照以下步骤完成Hadoop集群的搭建</p>
+            </div>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>克隆虚拟机并修改主机名</h3>
+                        <p>使用VMware克隆功能创建Slave节点，然后修改主机名：</p>
+                        <div class="code-block">
+                            sudo vim /etc/hostname
+                        </div>
+                        <p>将内容修改为对应的节点名称（master或slave1）</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>配置网络和hosts文件</h3>
+                        <p>确保各节点IP地址正确，并修改/etc/hosts文件：</p>
+                        <div class="code-block">
+                            # 查看IP地址<br>
+                            ifconfig<br><br>
+                            # 编辑hosts文件<br>
+                            sudo vim /etc/hosts
+                        </div>
+                        <p>添加所有节点的IP和主机名映射</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>设置SSH无密码登录</h3>
+                        <p>在Master节点生成SSH密钥并分发到Slave节点：</p>
+                        <div class="code-block">
+                            # 生成密钥对<br>
+                            ssh-keygen -t rsa<br><br>
+                            # 将公钥添加到授权文件<br>
+                            cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys<br><br>
+                            # 将公钥复制到Slave节点<br>
+                            scp ~/.ssh/id_rsa.pub slave1:~/
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>配置Hadoop环境变量</h3>
+                        <p>编辑~/.bashrc文件，添加Hadoop相关路径：</p>
+                        <div class="code-block">
+                            export PATH=$PATH:/usr/local/hadoop/bin:/usr/local/hadoop/sbin
+                        </div>
+                        <p>使配置生效：</p>
+                        <div class="code-block">
+                            source ~/.bashrc
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <h3>配置Hadoop集群文件</h3>
+                        <p>修改Hadoop配置文件，包括：</p>
+                        <ul>
+                            <li>workers文件 - 添加Slave节点主机名</li>
+                            <li>core-site.xml - 配置HDFS默认地址</li>
+                            <li>hdfs-site.xml - 配置HDFS参数</li>
+                            <li>mapred-site.xml - 配置MapReduce参数</li>
+                            <li>yarn-site.xml - 配置YARN参数</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">6</div>
+                    <div class="step-content">
+                        <h3>分发Hadoop文件并格式化</h3>
+                        <p>将配置好的Hadoop目录复制到所有Slave节点：</p>
+                        <div class="code-block">
+                            scp -r /usr/local/hadoop slave1:/usr/local/
+                        </div>
+                        <p>在Master节点格式化HDFS：</p>
+                        <div class="code-block">
+                            hdfs namenode -format
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">7</div>
+                    <div class="step-content">
+                        <h3>启动Hadoop集群</h3>
+                        <p>在Master节点启动Hadoop所有服务：</p>
+                        <div class="code-block">
+                            start-dfs.sh<br>
+                            start-yarn.sh<br>
+                            mr-jobhistory-daemon.sh start historyserver
+                        </div>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">8</div>
+                    <div class="step-content">
+                        <h3>验证集群运行状态</h3>
+                        <p>检查各节点进程是否正常启动：</p>
+                        <div class="code-block">
+                            jps
+                        </div>
+                        <p>查看HDFS报告：</p>
+                        <div class="code-block">
+                            hdfs dfsadmin -report
+                        </div>
+                        <p>通过Web界面访问：</p>
+                        <ul>
+                            <li>NameNode: http://master:9870</li>
+                            <li>ResourceManager: http://master:8088</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="copyright">
+                    <p>&copy; 2025 Hadoop集群分布式指南 | 实验报告: 杨钰峥 (23281319)</p>
+                </div>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-github"></i></a>
+                    <a href="#"><i class="fas fa-envelope"></i></a>
+                    <a href="#"><i class="fas fa-share-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // 导航高亮
+        window.addEventListener('scroll', function() {
+            let sections = document.querySelectorAll('section');
+            let navLinks = document.querySelectorAll('nav a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= sectionTop - 60) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').substring(1) === current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
